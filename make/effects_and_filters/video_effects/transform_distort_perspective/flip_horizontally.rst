@@ -1,0 +1,43 @@
+.. meta::
+
+   :description: Wunjo Video Effects - Flip Horizontally
+   :keywords: KDE, Wunjo, video editor, help, learn, easy, effects, filter, video effects, transform, distort, perspective, flip horizontally
+
+.. metadata-placeholder
+
+   :authors: - Bernd Jordan (https://discuss.kde.org/u/berndmj)
+
+   :license: Creative Commons License SA 4.0
+
+
+Flip Horizontally
+=================
+
+.. figure:: /make/images/effects_and_compositions/kdenlive2304_effects-flip_horizontally.webp
+   :width: 365px
+   :figwidth: 365px
+   :align: left
+   
+.. sidebar:: |kdenlive-show-video| Flip Horizontally
+
+   :**Status**:
+      Maintained
+   :**Keyframes**:
+      No
+   :**Source library**:
+      avfilter
+   :**Source filter**:
+      hflip
+   :**Available**:
+      |linux| |appimage| |windows| |apple|
+   :**On Master only**:
+      No
+   :**Known bugs**:
+      No
+
+.. rst-class:: clear-both
+
+
+.. rubric:: Description
+
+This effect/filter flips the input video horizontally (along the X axis, mirroring on the center vertical axis). Compare :doc:`/make/effects_and_filters/video_effects/transform_distort_perspective/flip_vertically`, :doc:`/make/effects_and_filters/video_effects/transform_distort_perspective/flippo` and :doc:`/make/effects_and_filters/video_effects/transform_distort_perspective/mirror` effects.

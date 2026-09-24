@@ -1,0 +1,89 @@
+.. meta::
+   :description: Wunjo Documentation - Configuration Settings and Preferences
+   :keywords: KDE, Wunjo, documentation, user manual, install, installation, configuration, preferences, video editor, open source, free, learn, easy
+
+
+.. metadata-placeholder
+
+   :authors: - Bernd Jordan (https://discuss.kde.org/u/berndmj)
+
+   :license: Creative Commons License SA 4.0
+
+
+Configuration
+=============
+
+Wunjo offers a wide variety of settings to adapt the application to your individual preferences and workflow.
+
+General configuration settings for Wunjo are available through :menuselection:`Menu --> Settings --> Configure Wunjo Make`.
+
+The Configure Wunjo Make window has a search function making it easy for you to find the setting(s) you are searching for.
+
+.. figure:: /make/images/getting_started/configure_search_2412.gif
+   :width: 450px
+   :figwidth: 450px
+   :align: left
+   
+   Search function in the Configure Wunjo Make window
+
+While typing, Wunjo highlights any phrase or section the search term matches.
+
+Sections that do not contain the search term are hidden from view.
+
+.. rst-class:: clear-both
+
+
+The configuration settings are divided into the following sections:
+
+.. list-table:: 
+   :width: 100%
+   :widths: 20 80
+   :class: table-wrap
+
+   * - :doc:`Misc </make/getting_started/configure_wunjo/configuration_misc>`
+     - This section contains settings for the general behavior of Wunjo, how to handle clip import and effects, and the default duration for the various clip types.
+   * - :doc:`Project Defaults </make/getting_started/configure_wunjo/configuration_project_defaults>`
+     - Wunjo uses these settings for creating a new project (see :menuselection:`Menu --> File --> New`, or when Wunjo starts and the option for opening the last project is not checked). To change the parameters for a currently open project, use the Project Settings. Please note that while changing parameter for the open project is possible, it is not recommended as it may break things like keyframes and cuts.
+   * - :doc:`Proxy Clips </make/getting_started/configure_wunjo/configuration_proxy_clips>`
+     - This section contains settings pertaining to enabling and managing proxy clip generation.
+   * - :doc:`Timeline </make/getting_started/configure_wunjo/configuration_timeline>`
+     - This section controls certain aspects of the timeline
+   * - :doc:`Tools </make/getting_started/configure_wunjo/configuration_tools>`
+     - Currently, this section contains only the setting for cutting subtitles.
+   * - :doc:`Environment </make/getting_started/configure_wunjo/configuration_environment>`
+     - This section contains settings pertaining to proxy and transcoding jobs, cache data, third party application and tools, and default folders and apps
+   * - :doc:`Colors and Markers </make/getting_started/configure_wunjo/configuration_colors+markers>`
+     - This section defines which colors to use for thumbnails, markers, and monitor overlays, as well as grid spacing. Here you can also manage the categories for timeline markers and markers.
+   * - :doc:`Speech to Text </make/getting_started/configure_wunjo/configuration_plugins>`
+     - This section is used to manage the various models used for Speech To Text (VOSK and Whisper) and Object Detection
+   * - :doc:`Playback </make/getting_started/configure_wunjo/configuration_playback>`
+     - This section contains settings for playback during editing and external displays
+   * - :doc:`Capture </make/getting_started/configure_wunjo/configuration_capture>`
+     - This section contains settings for screen captures, the Blackmagic DeckLink system, and audio recording
+   * - :doc:`JogShuttle </make/getting_started/configure_wunjo/configuration_jogshuttle>`
+     - This section contains the settings for certain attached jog shuttle devices
+   * - :doc:`Transcode </make/getting_started/configure_wunjo/configuration_transcode>`
+     - This section contains all the available profiles for transcoding video sources that are not in an edit-friendly format, for example have been recorded with a variable frame rate
+
+
+.. warning:: Clicking :guilabel:`Restore Defaults` will reset every setting in every section to the default value! It is **not** restricted to the current, selected section.
+   
+   One exception: A deleted category for Timeline Markers and Markers cannot be restored! 
+
+
+.. toctree::
+   :hidden:
+
+   configure_wunjo/configuration_misc
+   configure_wunjo/configuration_project_defaults
+   configure_wunjo/configuration_proxy_clips
+   configure_wunjo/configuration_timeline
+   configure_wunjo/configuration_tools
+   configure_wunjo/configuration_environment
+   configure_wunjo/configuration_colors+markers
+   configure_wunjo/configuration_plugins
+   configure_wunjo/configuration_playback
+   configure_wunjo/configuration_capture
+   configure_wunjo/configuration_jogshuttle
+   configure_wunjo/configuration_transcode
+   configure_wunjo/configuration_info

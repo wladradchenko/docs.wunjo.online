@@ -1,0 +1,7 @@
+_build/
+_build_warnings.txt
+node_modules/
+.venv/
+__pycache__/
+# Upstream conf.py and theme kept locally for reference while porting
+_upstream_ref/

@@ -1,0 +1,44 @@
+:orphan:
+:nosearch:
+
+##############
+Page not found
+##############
+
+.. raw:: html
+
+   <p id="wj-404-status">Looking for the page you asked for…</p>
+   <script>
+   // GitHub Pages serves this file for every missing path. Before showing the
+   // error, try the places an old link may point to:
+   //  - an in-app short link whose id only matches a rule by prefix
+   //    (effect_link/<id>, transition_link/<id>), as the old PHP handler did;
+   //  - a Wunjo Make page from before the docs moved under /make/.
+   (function () {
+     var path = location.pathname.replace(/^\/+/, '');
+     var status = document.getElementById('wj-404-status');
+     var go = function (to) { location.replace('/' + to + location.hash); };
+     var short = path.replace(/^make\//, '').replace(/\/+$/, '');
+     if (/^(effect|transition)_link\//.test(short)) {
+       fetch('/wj-redirects.json').then(function (r) { return r.json(); }).then(function (rules) {
+         var keys = Object.keys(rules);
+         for (var i = 0; i < keys.length; i++) {
+           if (short.indexOf(keys[i]) === 0) { return go('make/' + rules[keys[i]]); }
+         }
+         go(short.indexOf('transition_link') === 0 ? 'make/compositing.html' : 'make/effects_and_filters.html');
+       }).catch(function () { status.textContent = 'This page does not exist.'; });
+       return;
+     }
+     if (!/^(make|plugins|design|_static|_images)\//.test(path) && path) {
+       var probe = 'make/' + path;
+       fetch('/' + probe, { method: 'HEAD' }).then(function (r) {
+         if (r.ok) { go(probe); } else { status.textContent = 'This page does not exist.'; }
+       }).catch(function () { status.textContent = 'This page does not exist.'; });
+       return;
+     }
+     status.textContent = 'This page does not exist.';
+   })();
+   </script>
+
+It may have moved, or the link has a typo. Try the search above, or start from
+the :doc:`Wunjo Docs home </index>`.

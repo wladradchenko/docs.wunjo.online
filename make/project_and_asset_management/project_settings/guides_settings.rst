@@ -1,0 +1,56 @@
+.. meta::
+   :description: Wunjo Documentation - Project Markers Settings
+   :keywords: KDE, Wunjo, project, setup, settings, documentation, user manual, video editor, open source, free, learn, easy
+
+.. metadata-placeholder
+
+   :authors: - Annew (https://userbase.kde.org/User:Annew)
+             - Claus Christensen
+             - Yuri Chornoivan
+             - Jean-Baptiste Mardelle <jb@kdenlive.org>
+             - Ttguy (https://userbase.kde.org/User:Ttguy)
+             - Vincent Pinon <vpinon@kde.org>
+             - Jack (https://userbase.kde.org/User:Jack)
+             - Tenzen (https://userbase.kde.org/User:Tenzen)
+             - Bernd Jordan (https://discuss.kde.org/u/berndmj)
+
+   :license: Creative Commons License SA 4.0
+
+
+   
+Markers Settings
+================
+
+In this tab you define project-specific categories and colors for markers and timeline markers.
+
+.. container:: clear-both
+
+   .. figure:: /make/images/project-specific-categories_2512.webp
+      :width: 360px
+      :figwidth: 360px
+      :align: left
+   
+      The Project Settings Markers dialog window
+
+   :guilabel:`Add category`: Adds a category
+
+   :guilabel:`Edit category`: Edits the currently selected category
+
+   :guilabel:`Delete category`: Deletes the currently selected category
+
+.. rst-class:: clear-both
+
+.. container:: clear-both
+
+   .. figure:: /make/images/project_and_asset_management/project-settings_markers_add-category.webp
+      :align: left
+   
+      The category add/edit dialog window
+
+   Click on the color button to select a color for the category.
+
+   Enter a name for the category.
+
+.. rst-class:: clear-both
+
+|

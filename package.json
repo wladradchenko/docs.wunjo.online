@@ -1,0 +1,11 @@
+{
+  "name": "docs.wunjo.online",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i _theme/wunjo/src.css -o _theme/wunjo/static/wunjo.css --minify",
+    "dev:css": "tailwindcss -i _theme/wunjo/src.css -o _theme/wunjo/static/wunjo.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}

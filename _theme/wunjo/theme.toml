@@ -1,0 +1,16 @@
+[theme]
+inherit = "basic"
+# basic.css is left out on purpose: its a:visited colour outranks Tailwind's
+# utility classes, and wunjo.css already styles everything it provided.
+stylesheets = [
+    "wunjo.css",
+]
+sidebars = []
+pygments_style = { default = "friendly" }
+
+[options]
+repo_url = ""
+issues_url = ""
+docs_repo_url = ""
+upstream_docs_url = ""
+site_url = ""

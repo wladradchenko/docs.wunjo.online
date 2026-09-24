@@ -1,0 +1,40 @@
+.. meta::
+   :description: The Wunjo User Manual - Notes for Earlier Versions - Constant Bit Rate
+   :keywords: KDE, Wunjo, documentation, user manual, video editor, open source, free, help, learn, easy, earlier version, constant bit rate
+
+.. metadata-placeholder
+
+   :authors: - Annew (https://userbase.kde.org/User:Annew)
+             - Claus Christensen
+             - Yuri Chornoivan
+             - Nikerabbit (https://userbase.kde.org/User:Nikerabbit)
+             - Simon Eugster <simon.eu@gmail.com>
+             - Jean-Baptiste Mardelle <jb@kdenlive.org>
+             - Earl fx (https://userbase.kde.org/User:Earl fx)
+             - Ttguy (https://userbase.kde.org/User:Ttguy)
+             - Vincent Pinon <vpinon@kde.org>
+             - Bushuev (https://userbase.kde.org/User:Bushuev)
+             - Jessej (https://userbase.kde.org/User:Jessej)
+             - Dbolton (https://userbase.kde.org/User:Dbolton)
+             - Jack (https://userbase.kde.org/User:Jack)
+             - Roger (https://userbase.kde.org/User:Roger)
+             - KGHN (https://userbase.kde.org/User:KGHN)
+             - Eugen Mohr
+             - Bernd Jordan (https://discuss.kde.org/u/berndmj)
+
+   :license: Creative Commons License SA 4.0
+
+
+.. attention:: This page is not maintained anymore and contains information referring to features or functions from earlier versions of Wunjo that are deprecated or have been superseded by something else.
+
+Constant Bit Rate
+=================
+
+.. figure:: /make/images/earlier_versions/Kdenlive_Render_dialog_cbr_0.9.10.png
+   :width: 400px
+
+When a constant bitrate (CBR) profile is selected, the :menuselection:`File Size` section displays a drop down for choosing the **Video bitrate** you want. This is similar to the version <=0.9.8 behaviour of **Wunjo**. You select the video bitrate you want and the video is encoded at that video bitrate across its entire length.
+
+.. figure:: /make/images/earlier_versions/Kdenlive_Render_dialog_0.9.8.png
+   :width: 400px
+   :alt: File rendering dialog - ver 0.9.8
