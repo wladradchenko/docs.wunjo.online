@@ -44,10 +44,12 @@ install from the `models` URLs (keeps archives small and licensing clean).
 | `venv` | enum | no | `private` (**default**) ⇒ the plugin gets its own environment `venv-<id>`, isolated from everything else. `shared` ⇒ it reuses the global `venv`. Keep the default; pick `shared` only for light, conflict-free deps you have vetted — populating the global venv is a rare, manual act, not something a downloaded plugin should assume. |
 | `target` | enum | yes | `video`, `audio`, `face`, `generator`, or `agent` — decides where the plugin appears (see below). |
 | `entry` | string | yes | Entry script relative to the plugin root. |
+| `library` | string | no | A JSON file describing the user's own files in the plugin's cloud, listed on the *Online Resources* tab (see *Files in the cloud*, since 3.1). |
 | `python` | string | no | Minimum interpreter, e.g. `python3.10`. Informational for now. |
 | `requirements` | string | no | Path to a pip requirements file. Empty/absent ⇒ no environment is built and the plugin runs on the system Python (regardless of `venv`). |
 | `provider` | object | if `kind=api` | `{ "name", "key_setting", "signup_url" }`. `name` keys the stored API key; the key reaches the plugin only as env `WUNJO_KEY_<NAME>` (upper-cased), never on the command line, never in the model context. |
-| `models` | array | no | `[{ "name", "url", "sha256", "size_mb", "auto_download" }]`. Downloaded into `models/` on install. A weight may also declare `unpack` (`zip` or `tar.gz` — the download is an archive, extracted into `models/<name>/` with the executable bit restored) and, when it comes in variants, which machine it is for: `platform` (`linux-x64`, `windows-x64`, `macos-arm64`), `backend` (`cuda`, `vulkan`, `cpu`) and `min_vram_gb` / `max_vram_gb`. Only the variants this machine can run are listed and downloaded, so one entry per name may appear several times. |
+| `models` | array | no | `[{ "name", "url", "sha256", "size_mb", "auto_download" }]`. Downloaded into `models/` on install. A weight may also declare `unpack` (`zip` or `tar.gz` — the download is an archive, extracted into `models/<name>/` with the executable bit restored) and, when it comes in variants, which machine it is for: `platform` (`linux-x64`, `windows-x64`, `macos-arm64`), `backend` (`cuda`, `vulkan`, `cpu`) and `min_vram_gb` / `max_vram_gb`. Only the variants this machine can run are listed and downloaded, so one entry per name may appear several times. `optional: true` marks a weight only one feature needs: install does not fetch it and running does not wait for it — the plugin asks with `need:` when that feature is used. Optional weights of a size (`variant`) come with the size in *Manage models*; the rest are offered per `group`, as one download, under *Optional models* (since 3.1). |
+| `variants` | array | no | The sizes the model comes in, smallest first, for the user to pick one (see *Model variants*). |
 | `hardware` | object | no | `{ "min_vram_gb", "cpu_ok" }`. Used later by the feasibility check. |
 | `os` | array | no | Subset of `["linux","windows","macos"]`. Import is refused on an unsupported OS. |
 | `min_app_version` | string | no | Oldest Wunjo Make this plugin works with, e.g. `"3.1"` (see *Application version range*). |
@@ -57,6 +59,36 @@ install from the `models` URLs (keeps archives small and licensing clean).
 | `input` | object | yes | What the plugin consumes (see *Targets*). |
 | `result` | object | yes | `{ "type": video\|audio\|image\|subtitle\|none, "place": bin\|timeline\|replace-zone\|none }`. |
 
+### Model variants
+
+A model that comes in several sizes is one plugin, not three: declare the
+sizes and say which weight belongs to which.
+
+```json
+"variants": [
+  {"id": "small", "label": "Small — fastest", "min_vram_gb": 0, "cpu_ok": true},
+  {"id": "large", "label": "Large — best", "min_vram_gb": 6, "cpu_ok": false,
+   "note": "non-commercial use only (CC-BY-NC-4.0)"}
+],
+"models": [
+  {"name": "small/model.safetensors", "variant": "small", "url": "…", "size_mb": 95},
+  {"name": "large/model.safetensors", "variant": "large", "url": "…", "size_mb": 1280},
+  {"name": "shared.onnx", "url": "…", "size_mb": 3}
+]
+```
+
+The plugin's settings tab then gets the row the speech page has — `Model:`
+with the installed sizes to pick from, and a *Manage models* button. The
+window behind it lists every size, marks the installed ones, shows the
+download size of the selected one and greys out the sizes this machine
+cannot run (`min_vram_gb` above the card's memory, or `cpu_ok: false` with
+no card at all) with the reason; `note` becomes the row's tooltip. A size is
+installed as a whole — all of its weights — and removed the same way. Until
+one is installed the tab recommends the largest that fits. A weight without
+`variant` is needed whichever size is chosen and keeps its own row. The
+choice reaches the plugin as `job.json → params.variant` and as the
+environment variable `WUNJO_MODEL_VARIANT`.
+
 ### Targets
 
 | `target` | Appears in | `input.clip` | Notes |
@@ -64,7 +96,7 @@ install from the `models` URLs (keeps archives small and licensing clean).
 | `video` | Right-click a timeline clip → **Artificial Intelligence** submenu | `video` | Set `input.multiple: true` to run over every selected video clip at once. |
 | `audio` | Same submenu, but only on clips that carry sound | `audio` | |
 | `face` | The little menu that pops from a **detected-face box** in the monitor | `video` | Receives the face rectangle + frame position in the job (see below). |
-| `generator` | **Media ▸ Generate with Artificial Intelligence** (and the bin context menu) | `none` | Creates media from nothing (text→audio/image/video). |
+| `generator` | Right-click on the timeline (an empty spot or a clip) → **Artificial Intelligence**, which opens the plugin's card in the **Chat** | `none` | Creates media from nothing (text→audio/image/video). Needs a `generate` block (see *Generators*). |
 | `agent` | The **Chat** panel, as a way of talking | `none` | Drives the whole editor instead of processing a clip. Cannot be combined with another target. |
 
 ### Assistant plugins (`target: agent`)
@@ -93,6 +125,177 @@ says the turn is over.
 Two rules the editor enforces rather than trusting: an assistant plugin is never
 offered to a model through `list_plugins`/`run_plugin` (it would call itself),
 and it never appears in a clip menu.
+
+### Generators (`target: generator`, since 3.1)
+
+A generator makes something from nothing: a voiceover from a text, music from a
+description. It has no clip to sit on, so it works through a **card in the
+chat**: right-click the timeline → *Artificial Intelligence* → the card,
+and it appears in the conversation, ready to fill in. In that menu every plugin
+is one entry under its own name: a single row when it offers one thing, a
+submenu of its effects and cards when it offers several, ending with
+**Update** when wunjo.online lists a newer release of it. The card is only the
+form and its Generate button. Each run is a job card of its own below it, with
+its progress and its end, so the form stays editable and every run keeps its
+line. Cards are saved with the project's chat and come back when it is opened.
+
+The cards are the manifest's `generate` list. A plugin that makes several
+things brings a card for each, the way it brings several effects; each card
+has an `id` (lowercase letters, digits and dashes, unique in the plugin), a
+`title` and its own `fields`:
+
+```json
+"generate": [
+  {
+    "id": "voiceover",
+    "title": "Voiceover",
+    "fields": [
+      { "key": "text",   "type": "text", "label": "Text", "placeholder": "What to say." },
+      { "key": "voice",  "type": "enum", "label": "Voice", "options": ["design", "registered"],
+        "labels": ["Describe", "Library"], "default": "design" },
+      { "key": "design", "type": "text", "label": "Describe the voice", "compact": true, "show_if": {"voice": "design"} },
+      { "key": "set",    "type": "set",  "label": "Library", "kind": "", "show_if": {"voice": "registered"} }
+    ]
+  }
+]
+```
+
+| Type | Shows as | Value |
+|---|---|---|
+| `text` | a box five lines tall, two with `compact` | the text |
+| `string` | one line | the text |
+| `enum` | tabs, one per option, labelled by `labels`; a drop-down list from five options up | the chosen option |
+| `set` | the plugin's library of presets of `kind`: a list over the card with listen and delete on every row, and **Upload** at the bottom, which registers a file (`action: "analyse"`) | the preset's json path |
+| `number` | a slider from `min` to `max` in steps of `step`, with the value beside it; a spin box when no range is given | the number |
+| `bool` | a check box | true/false |
+| `media` | a slot with a thumbnail. `accept: "image"` takes a file or the current frame of the project monitor (saved as PNG in the project's `plugin-frames/<id>/`); `accept: "video"` takes a file or the clip selected on the timeline | a path, or `{"path", "in", "out"}` for a timeline clip, `in`/`out` in project frames |
+| `media_list` | entries the user adds one by one: an add button per kind in `items` (`{"key", "accept", "max", "label"}`), each gone once its kind is full. Entries are named key + number (`image1`, `video1`) and keep the name when another is removed, so a text that mentions `@image2` stays right. With `"max_by": {"model": {"gemini-omni": 7, "kling-o1": 0}}` how many a kind takes follows another field of the card; a value not listed keeps `max`, which is also the highest number a name gets. Entries over the limit after that field changes are kept but marked, and the card does not run until they are removed (since 3.1) | `{"image1": path, "video1": {"path", "in", "out"}}` |
+
+`show_if` shows a field only while another field has the given value.
+`required` keeps Generate shut while the field is empty; `text` and `set`
+fields are required unless they say `false`, a `media` field only when it says
+`true`. Title, labels, placeholders and action labels go through the
+application's catalog, so a first-party plugin's card is translated with the
+editor.
+
+A card can also offer **actions**: buttons next to Generate that ask the plugin
+something and show its answer on the card, without making anything and without
+a job in the chat. The price of a paid run is the usual one:
+
+```json
+"actions": [
+  { "id": "price", "label": "Price", "gate": true },
+  { "id": "credits", "label": "Credits" }
+]
+```
+
+The entry script gets `input.action` set to the action's `id` (with
+`generator` and `fields` as for a run) and answers with
+`result:{"ok": true|false, "message": "…", "outputs": [], "place": "none"}`. The
+`message` is shown on the card while the values it was asked about stay the
+same; a web address in it is shown as a link. A price answer should also carry
+the numbers, `"price": 14, "balance": 646`: without `price` the editor cannot
+hand the agreed price to the run or count an assistant's allowance. A card with a `gate: true` action goes in two steps: the action's button
+first (Calculate); once it has answered `ok`, its sentence shows with Cancel
+and Generate. Changing a field, pressing Cancel or running the card brings the
+first step back.
+
+Generate runs the entry script with
+
+```json
+"input": { "action": "generate", "generator": "voiceover", "fields": { "text": "…", "voice": "design", "design": "…" }, "clips": [] }
+```
+
+where `generator` is the `id` of the card that was run, and expects the usual
+`result:` with the media in `outputs`, optionally `sets` (see *Recorded sets*).
+A `message` in the result is added to the line that says the job is done. The result goes into the bin under a folder named after
+the card, and onto the timeline at the playhead as it was when Generate was
+pressed: on the first audio (or video) track with room there, or on a new one.
+
+An assistant uses the same cards over MCP: `generator_cards` reads what is
+filled in, `generator_card_create` adds a card filled in without running it
+(its `generator` argument picks the card by `id`, the first one when empty),
+`generator_card_set` changes fields, `generator_card_action` presses one of
+the card's actions and returns its answer, `generator_card_run` presses
+Generate. The card says when the assistant filled it in.
+
+**Paid runs** (since 3.1). A run that is priced first (a `gate`, on a card or
+an effect) and asked for by an assistant does not start on the assistant's
+word: the editor shows the user the plugin's price sentence in a window and
+runs it only when they press Generate. The user may instead give the assistant
+an allowance (`spending_allowance` over MCP): up to N credits of one plugin
+spent without a window, counted by the editor from the `price` numbers, shown
+in the chat with Revoke, forgotten when the editor closes; a failed run gives
+its share back. A plugin that prices its runs is not started with `run_plugin`.
+
+Every run's `input` says who started it, for the plugin to pass on to its
+service: `"started_by": "user" | "assistant"` and, for an assistant's paid run,
+`"confirmed_by": "user" | "allowance"`. A priced run also carries
+`"confirmed": {"price": N}`, the price the user agreed to: the plugin must not
+charge more, and should refuse with a sentence when its fresh price is higher.
+
+### Files in the cloud (`library`, since 3.1)
+
+A plugin that makes its results on a server can let the user take them back
+later, for example after the editor was closed during a run. The `library` file
+describes the list of the user's files in the same format as the services of
+the *Online Resources* tab (`portable/data/resourceproviders/README.md`), with
+a few keys of its own:
+
+```json
+{
+    "name": "Online Toolkit",
+    "homepage": "https://wunjo.online/account",
+    "type": "mixed",
+    "integration": "buildin",
+    "api": {
+        "root": "%param:server%",
+        "rootDefault": "https://api.wunjo.online",
+        "rootEnv": "WUNJO_API_URL",
+        "search": {
+            "perPage": 50,
+            "paging": { "param": "to", "field": "created_at" },
+            "req": {
+                "path": "/v1/jobs", "method": "GET",
+                "header": [{ "key": "Authorization", "value": "Bearer %key%" }],
+                "params": [
+                    { "key": "limit", "value": "%perpage%" },
+                    { "key": "from", "value": "%from%" },
+                    { "key": "to", "value": "%to%" }
+                ]
+            },
+            "res": {
+                "format": "json", "list": "jobs", "id": "id",
+                "name": "params.prompt", "nameAlt": "params.text",
+                "date": "created_at", "group": "module", "status": "status",
+                "contentType": "result.content_type", "fileName": "result.file_name",
+                "downloadUrl": "result.url"
+            }
+        }
+    },
+    "groups": { "text-to-video": "Text to video", "music": "Music" }
+}
+```
+
+- `%key%` is the plugin's stored API key, `%param:<key>%` a value from its
+  settings tab, `rootDefault` the address when that value is empty or the
+  setting is not declared, `rootEnv` an environment variable that overrides
+  the address.
+- `%from%` and `%to%` are the dates chosen on the tab (`yyyy-MM-dd`); a
+  parameter that comes out empty is not sent.
+- `paging` lists by cursor: page N asks with the `field` of the last item of
+  page N-1 in `param`.
+- `status` other than `done` shows the file as still being made.
+- `groups` names the tools: the filter on the tab, the line under each file and
+  the bin folder an imported file goes into, the same folder a run of that card
+  uses. The names are translated like card titles.
+
+The editor sends the requests itself; the plugin's script is not run. Nothing
+is asked for until the user opens the tab or picks the plugin there. The list
+shows the first frame of each video; a file is downloaded into the project's
+`plugin-results` folder only when it is previewed, imported or dragged, and
+only once. An assistant reaches the same list over MCP with `online_services`,
+`online_search` and `online_import`.
 
 ### Parameters (auto-generated dialog)
 
@@ -141,6 +344,49 @@ adds the effect instead of launching the entry script: the user sets it up and
 keyframes it on the clip, and the plugin renders from those values later. Only a
 plugin without effects runs its script straight from the menu.
 
+Each effect is offered on the clips it can sit on (since 3.1): a sound effect
+(`type="customAudio"`) on a clip that has sound, a picture effect on a clip on a
+video track — so a plugin with `target: ["audio", "video"]` can bring effects of
+both kinds, each offered only where it can work.
+
+Besides the usual parameter types an effect may take `type="text"` (since 3.1):
+a plain multi-line box for what the plugin should say or make, with the
+`<comment>` as its placeholder. `compact="1"` makes it two lines tall, for a
+phrase rather than a script.
+
+Where an effect's render lands depends on what comes back, not on the clip it
+sits on. The file goes into a bin folder named after the effect, and, for an
+effect on a timeline clip, also onto a new track at the clip's position: a
+video result on a new video track above the clip, an audio result on a new
+audio track on top of the audio tracks, a file with both on one of each. So an
+effect on a video clip may return `{"type": "audio"}` (Foley does): the sound
+starts where the clip starts and the clip itself is left alone. Make the
+result as long as the clip, `(out - in + 1) / project.fps` seconds; the editor
+does not trim or pad it.
+
+The render button is a `pluginjob` parameter. The same parameter can instead
+ask the plugin a question and show the answer under itself, and a render
+button can wait for that answer:
+
+```xml
+<parameter type="pluginjob" name="vv_price">
+    <name>Price</name>
+    <jobparam name="action">price</jobparam>
+</parameter>
+<parameter type="hidden" name="vv_result" default=""/>
+<parameter type="pluginjob" name="vv_generate">
+    <name conditional="Generate again">Generate into the bin</name>
+    <jobparam name="key">vv_result</jobparam>
+    <jobparam name="gate">price</jobparam>
+</parameter>
+```
+
+The question runs the entry script with the effect's usual job plus
+`input.action`, and the plugin answers with
+`result:{"ok": true|false, "message": "…", "outputs": [], "place": "none"}`.
+With `gate`, Generate stays shut until that action has answered `ok` for the
+effect as it is now; changing a parameter or the clip's length shuts it again.
+
 For a `face` plugin, mark the parameter that holds the face with
 `wunjo_fill="face"` and the editor fills it with that face's track (the same
 animated rectangle Hide Face uses) when the effect is applied from a face box:
@@ -158,7 +404,7 @@ Keep "where it happens" apart from "what happens". An effect that declares
 
 ```xml
 <effect … id="liveportrait" wunjo_requires="liveportrait.region">
-    <parameter type="readonly" name="lp_region" wunjo_fill="region"><name>Head region</name></parameter>
+    <parameter type="hidden" name="lp_region" wunjo_fill="region"><name>Head region</name></parameter>
 ```
 
 is applied together with `liveportrait.region`: the region effect gets the face
@@ -166,42 +412,93 @@ track, both get the same id in their `wunjo_fill="region"` parameter, and each
 keeps its own keyframe timeline — the region can be corrected without touching
 the animation. The required effect is never offered on its own in the menus (it
 stays in the effect list for manual use), and it must be shipped by the same
-plugin.
+plugin. Removing either half removes the other in the same undo step; a region
+another effect still works inside stays. When a clip carries more than one pair
+of the same plugin, the effect stack adds the first four characters of the
+shared id to both names ("Face Region a3f9", "Face Swap a3f9").
 
 #### Recorded sets
 
 A parameter declared as
 
 ```xml
-<parameter type="urllist" paramlist="%pluginSets" name="lp_set">
+<parameter type="urllist" paramlist="%pluginSets:expression" name="lp_set">
     <name>Expression source</name>
 </parameter>
 ```
 
 behaves like Shape Alpha's resource: the list offers the sets recorded for this
 plugin in the current project, and the pen next to it opens the panel where a
-video or a photo is analysed into a new one. Sets are stored in
-`<projectDataFolder>/plugin-sets/<plugin-id>/<name>.json` — they travel with the
-project, and the panel imports and exports them to move one between projects
-instead of analysing the same performance twice.
+video or a photo is analysed into a new one. The word after the colon is the
+*kind* of set the parameter wants; a plugin that records several kinds (a
+face to swap in, an expression to copy) keeps them apart by it, and describes
+each in the manifest's `sets` block (label, button text, file filter, detail
+column). A plugin with one kind writes a single flat `sets` block and leaves
+the colon off.
+
+Sets are stored in `<projectDataFolder>/plugin-sets/<plugin-id>/<source_hash>.json`
+— filed under the hash of the media they were made from, so analysing the
+same file twice updates one set instead of piling up copies. They travel with
+the project, and the panel imports and exports them to move one between
+projects instead of analysing the same performance twice. The name shown in
+lists is the source file's name; the user can rename a set, and a second set
+of the same kind with the same name gets a number.
 
 The editor asks the plugin for a set by running it with
 
 ```json
-"input": { "action": "analyse", "source": "/abs/driving.mp4" }
+"input": { "action": "analyse", "source": "/abs/driving.mp4", "kind": "expression" }
 ```
 
-and expects a json output whose `values` hold one value per frame, keyed by the
-effect's parameter names:
+and expects a json output holding either `values` — one value per frame,
+keyed by the effect's parameter names — or `data`, a plain description of
+what was analysed (a face embedding, a track's length):
 
 ```json
 {"source": "/abs/driving.mp4", "fps": 25.0, "count": 137,
  "values": {"lp_pitch": [0.0, 0.4, …], "lp_yaw": [0.0, -0.2, …]}}
 ```
 
-Picking that set fills those parameters with keyframes (points are kept only
-where a value moves, so a long recording cannot choke the keyframe model), cut
-to the clip's length after a warning. Every keyframe stays editable afterwards.
+Picking that set does not touch the effect's keyframes: the effect stores the
+set file, and the plugin reads it when it renders. Keyframes stay the user's
+own, for motion added on top of the recording.
+
+A set can come with a picture. Two photos both called `portrait.jpg` are the
+same word in a list and two different people in a picture, so the analysis may
+return more than the json:
+
+```json
+{"outputs": [{"type": "data", "path": "/abs/work/face_preset.json"},
+             {"type": "image", "path": "/abs/work/poster.png"},
+             {"type": "animation", "path": "/abs/work/preview.gif"}]}
+```
+
+`image` is shown next to the name in the panel and in the effect's list —
+crop it to what matters (the face, not the room around it); `animation` is
+shown below the panel's list when the set is selected, for a recording that
+moves. Both are optional. When a plugin sends neither, the editor makes a
+still from the source itself (the photo, or the first frame of the video).
+
+An `audio` output is kept next to the set as `<source_hash>.wav` (since 3.1):
+the stretch of speech a voice set was measured from, for a plugin that needs
+the sound itself later and not only the numbers. The plugin finds it beside
+the set file it is given (`os.path.splitext(set)[0] + ".wav"`); it moves with
+the set on export and import and goes with it on delete.
+
+A render can leave a set behind too (since 3.1). Next to its `outputs`, the
+result of an effect's Generate or of a generator's run may carry `sets` — each entry what an analysis
+would have returned, with the name to show:
+
+```json
+{"outputs": [{"type": "audio", "path": "/abs/work/voiceover.wav"}],
+ "sets": [{"name": "calm older man", "kind": "",
+           "outputs": [{"type": "data", "path": "/abs/work/voice.json"},
+                       {"type": "audio", "path": "/abs/work/voice.wav"}]}]}
+```
+
+The editor files each one exactly as it files an analysis, and says so in the
+message. Voiceover uses it to keep a voice it made up from a description, so
+the next clip can be spoken by the same person.
 
 A model that cannot run while MLT plays (LivePortrait, diffusion, …) still gets
 an effect: build it on a neutral service (e.g. `brightness` with a fixed
@@ -291,4 +588,11 @@ Exit codes: `0` ok (must have printed `result:`), `2` bad input, `3` missing key
 python pack.py stub-video            # → dist/stub-video-1.0.0.wmplugin
 python pack.py --all                 # pack every plugin folder here
 python pack.py --check stub-video    # validate the manifest without packing
+python pack.py --debug online-toolkit # → dist/online-toolkit-1.0.0-debug.wmplugin
 ```
+
+A `debug.json` next to the manifest holds keys that replace the manifest's own
+in a build for the plugin's author only, such as a setting with the address of
+a test server that users must not see. `--debug` packs that build;
+`debug.json` never goes into an archive. Both builds have the same `id`, so
+installing one replaces the other.

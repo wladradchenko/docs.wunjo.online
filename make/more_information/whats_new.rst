@@ -13,6 +13,28 @@ Changes in each Wunjo Make release, newest first. Wunjo Make is built on
 Kdenlive; what changed in the parts of the editor the two share is listed in
 :ref:`kdenlive_release_history`.
 
+Wunjo 3.1.0
+===========
+
+* Interface in 11 languages, chosen in Settings > Language: English, Russian, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Turkish, Ukrainian, Arabic and Simplified Chinese
+* Generator plugins work through a card in the chat, right-click the timeline, fill in the card, press Generate; the result lands at the playhead
+* The chat reopens the project's last conversation, cards included
+* Plugin effects can take a multi-line text
+* A plugin can offer models that only one of its features needs, downloaded on demand
+* Voice presets keep the stretch of speech they were registered from
+* A plugin effect can keep a preset it made while rendering, such as a voice described in words
+* A plugin's sound effects are offered on clips with sound and its picture effects on video clips
+* A plugin that offers several things opens as a submenu of its own under Artificial Intelligence
+* A generator plugin can bring several cards to the chat, each with its own form
+* Update appears in a plugin's submenu and settings when the site has a newer release
+* Generator cards take pictures and videos, a file, the current frame of the monitor or the selected clip
+* A card or an effect can ask its plugin the price before a paid run, and Generate waits for the answer
+* Removing a face region removes the effect working inside it, and pairs on one clip are told apart by a short mark
+* The Online Resources tab sits next to the project files and lists the files a plugin made in its cloud, downloaded only when watched, imported or dragged
+* The assistant can search the Online Resources services and import from them, stock libraries and plugins' clouds alike
+* Panel tabs keep their whole titles and scroll with arrows when they do not fit
+* A paid run the assistant asks for starts only after the user confirms its price in the editor, or within an allowance the user gave it
+
 Wunjo 3.0.1
 ===========
 
