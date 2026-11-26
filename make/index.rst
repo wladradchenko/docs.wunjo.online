@@ -48,9 +48,9 @@ Getting started
          :doc:`/make/getting_started/tutorials`
 
 
-###########
-AI features
-###########
+########
+Features
+########
 
 .. container:: toctile
 

@@ -15,7 +15,7 @@ Popular in Wunjo Make
 * :doc:`Quick start: your first edit </make/getting_started/quickstart>`
 * :doc:`Video and audio effects </make/effects_and_filters>`
 * :doc:`Rendering your project </make/exporting>`
-* :doc:`AI features </make/ai_features/index>`
+* :doc:`/make/ai_features/index`
 * :doc:`Troubleshooting </make/troubleshooting>`
 
 Building a plugin?

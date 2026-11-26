@@ -1,12 +1,12 @@
 .. meta::
-   :description: AI features in Wunjo Make: plugins for faces, voices and lip sync, and an assistant that edits with you
+   :description: Wunjo Make plugins for faces, voices and lip sync, and an assistant that edits with you
    :keywords: Wunjo, AI, plugins, face swap, lip sync, voice cloning, assistant, MCP
 
 .. _ai_features:
 
-###########
-AI features
-###########
+########
+Features
+########
 
 Wunjo Make is a full video editor first. Its AI tools come on top of it in two
 ways:

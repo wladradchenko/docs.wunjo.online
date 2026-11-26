@@ -18,8 +18,8 @@ PRODUCTS = [
      "blurb": "The video editor: timeline, effects, compositing, rendering and the built-in AI tools."},
     {"key": "plugins", "title": "Wunjo Plugins", "doc": "plugins/index", "soon": False,
      "blurb": "Build, package and publish plugins that add new AI tools to Wunjo."},
-    {"key": "design", "title": "Wunjo Design", "doc": "design/index", "soon": True,
-     "blurb": "The design editor for layouts, mock-ups and print. Documentation is on its way."},
+    {"key": "design", "title": "Wunjo Design", "doc": "design/index", "soon": False,
+     "blurb": "The vector editor: drawing, layouts, cloud collaboration, AI tools and export."},
 ]
 
 

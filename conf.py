@@ -4,7 +4,7 @@
 # One site for every Wunjo product:
 #   make/     Wunjo Make, the video editor (forked from the Kdenlive Manual)
 #   plugins/  Wunjo Plugins, for people who build plugins
-#   design/   Wunjo Design (coming soon)
+#   design/   Wunjo Design, the vector editor
 
 import os
 import sys

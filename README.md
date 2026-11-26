@@ -1,8 +1,8 @@
 # Wunjo Docs
 
 Source of [docs.wunjo.online](https://docs.wunjo.online): documentation for
-**Wunjo Make** (the video editor), **Wunjo Plugins** (building plugins) and,
-later, **Wunjo Design**.
+**Wunjo Make** (the video editor), **Wunjo Plugins** (building plugins) and
+**Wunjo Design** (the vector editor).
 
 The Wunjo Make manual is a modified version of the
 [Kdenlive Manual](https://github.com/KDE/documentation-docs-kdenlive-org) by the
@@ -15,7 +15,7 @@ KDE community, because Wunjo Make is a fork of Kdenlive. See [LICENSE.md](LICENS
 | `index.rst` | Site home (product cards) |
 | `make/` | Wunjo Make manual, forked from the Kdenlive Manual |
 | `plugins/` | Plugin developer docs. `*.md` are **generated** from the app repository |
-| `design/` | Wunjo Design (placeholder) |
+| `design/` | Wunjo Design user guide and screenshots |
 | `_theme/wunjo/` | Sphinx theme: `layout.html` + Tailwind (`src.css` → `static/wunjo.css`) |
 | `_ext/wunjo_nav.py` | Breadcrumbs, "Articles in this section", related articles |
 | `_ext/wunjo_redirects.py` | Static pages for the app's `effect_link/<id>` and `transition_link/<id>` links |
